@@ -424,6 +424,16 @@ ninja.data = [{
           description: "",
           section: "Projects",handler: () => {
               window.location.href = "/projects/13_project/";
+            },},{id: "projects-agentic-learning-from-failure-for-robust-humanoid-vla-policies",
+          title: 'Agentic Learning from Failure for Robust Humanoid VLA Policies',
+          description: "One failed attempt, an AI agent&#39;s successful reference and an RL teacher turn a humanoid VLA that fails a pickup into one that succeeds, with no new teleoperated demos.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/14_project/";
+            },},{id: "projects-gaussian-splat-completion-of-occluded-objects-for-grasping",
+          title: 'Gaussian Splat Completion of Occluded Objects for Grasping',
+          description: "Completing partly seen objects directly in 3D Gaussian splat form, so a robot can plan grasps on the hidden side.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/15_project/";
             },},{id: "projects-physics-aware-reward-guidance-for-text-to-motion-generation",
           title: 'Physics-Aware Reward Guidance for Text-to-Motion Generation',
           description: "Infusing a reward model at every denoising step to steer the model towards generating more physically plausible trajectories",
@@ -431,7 +441,7 @@ ninja.data = [{
               window.location.href = "/projects/1_project/";
             },},{id: "projects-mobile-manipulator-for-laboratory-automation",
           title: 'Mobile Manipulator for Laboratory Automation',
-          description: "An end-to-end automation system with a robotic arm integrated with lab machines to perform experiments autonomously.",
+          description: "A mobile manipulator that takes a plain-English request and runs a full lab experiment end to end, integrated with the lab machines.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/2_project/";
             },},{id: "projects-open-vocabulary-object-sorting-with-a-vlm",
