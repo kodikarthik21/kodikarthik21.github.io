@@ -21,8 +21,8 @@ cv:
         start_date: "2026-05"
         end_date: "2026-08"
         highlights:
-          - Built a pedestrian behavior prediction model using a diffusion framework (NVIDIA TRACE), trained on 40+ hours of real-world sidewalk deployment data to forecast pedestrian trajectories and dynamic obstacle interactions.
-          - Trained an end-to-end reinforcement learning navigation policy in simulation with a custom reward model, enabling socially aware maneuvers such as yielding on narrow sidewalks.
+          - Built a pedestrian behavior prediction model for a sidewalk delivery robot by training NVIDIA's TRACE diffusion model on 40+ hours of real sidewalk data, so the robot can anticipate people in crowded scenes.
+          - Built an online RL framework to train the robot's navigation policy with PPO in an Unreal Engine simulation, using the pedestrian predictions as inputs to a privileged teacher policy that guides the on-robot student policy.
 
       - company: HSBC Global Markets
         position: Senior Associate, Quantitative Modeling (Equities Execution)
@@ -66,11 +66,11 @@ cv:
         studyType: MS
         start_date: "2025"
         end_date: "2027-05"
-        score: "4.08/4.0"
+        score: "3.98/4.0"
         highlights:
-          - "Coursework: Generative AI, Robot Autonomy, Computer Vision, Robot Mobility, Manipulation, Estimation and Control."
+          - "Coursework: Robot Learning, Learning for 3D Vision, Generative AI, Robot Autonomy, Computer Vision, Robot Mobility, Manipulation, Estimation and Control."
           - "APEX, an autonomous laboratory experimentation robot built as my capstone project (perception, planning and manipulation). Mentor: Prof. Min Xu."
-          - "Teaching assistant: Fundamentals of Control, Fundamentals of Robot Control, Robot Kinematics and Dynamics."
+          - "Teaching assistant: Fundamentals of Control, Fundamentals of Robot Control, Robot Kinematics and Dynamics, Kinematics, Dynamic Systems and Control (Spring 2027, ongoing)."
 
       - institution: Indian Institute of Technology Madras
         location: Chennai, India

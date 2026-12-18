@@ -78,14 +78,15 @@ nav_order: 2
     <div class="job-top">
       <img src="{{ '/assets/img/cmu_logo.png' | relative_url }}" alt="Carnegie Mellon University">
       <div class="job-who"><b>Carnegie Mellon University</b><span>MS in Robotic Systems Development</span></div>
-      <div class="job-when"><strong>2025 – May 2027</strong>CGPA 4.08 / 4</div>
+      <div class="job-when"><strong>2025 – May 2027</strong>CGPA 3.98 / 4</div>
     </div>
     <ul>
-      <li>Coursework: <strong>Generative AI, Computer Vision, Robot Autonomy, Manipulation, Estimation and Control, Intro to Robot Learning*, Learning for 3D Vision*</strong> <span style="color:var(--bg-mut);font-size:.85rem">(* in progress)</span></li>
+      <li>Coursework: <strong>Generative AI, Computer Vision, Robot Autonomy, Manipulation, Estimation and Control, Intro to Robot Learning, Learning for 3D Vision</strong></li>
       <li>Capstone project: <a href="{{ '/projects/2_project/' | relative_url }}">mobile manipulator for laboratory automation</a>, with a team of 4. Advisor: <a href="https://www.cmu.edu/cbd/people/xu.html" target="_blank" rel="noopener">Dr. Min Xu</a>.</li>
     </ul>
-    <details class="ta"><summary>Teaching assistantships (3)</summary>
+    <details class="ta"><summary>Teaching assistantships (4)</summary>
       <ul>
+        <li><strong>Kinematics, Dynamic Systems and Control</strong>, Prof. Hartmut Geyer <em>Spring 2027 (ongoing)</em></li>
         <li><strong>Robot Kinematics and Dynamics</strong>, Prof. Jeff Ichnowski <em>Fall 2026</em></li>
         <li><strong>Fundamentals of Robot Control</strong>, Prof. Hartmut Geyer <em>Spring 2026</em></li>
         <li><strong>Fundamentals of Control</strong>, Prof. Yorie Nakahira <em>Fall 2025</em></li>
@@ -216,7 +217,7 @@ nav_order: 2
 
 <div class="projects">
 <div class="row row-cols-1 row-cols-md-3">
-  {% assign featured = "2_project,1_project,3_project" | split: "," %}
+  {% assign featured = "2_project,14_project,15_project,1_project,3_project" | split: "," %}
   {% for id in featured %}
     {% assign path = "_projects/" | append: id | append: ".md" %}
     {% assign project = site.projects | where: "path", path | first %}

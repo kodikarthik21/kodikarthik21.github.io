@@ -48,7 +48,7 @@ I'm a Robotics Master's student at Carnegie Mellon University (MRSD, class of 20
 
 My interests lie in teaching robots to act intelligently with machine learning (RL, imitation learning), spanning **behavior prediction, manipulation, and navigation (driving)**.
 
-I interned at Serve Robotics in Summer 2026, where I trained a **diffusion model** to predict pedestrian behavior and developed a framework for training an **RL** navigation policy in simulation (**PPO**, Unreal Engine) for moving around dense pedestrians. I am also working on the autonomy stack of a <a href="{{ '/projects/2_project/' | relative_url }}">mobile manipulator for automating lab experiments</a> as a part of my capstone project at CMU. I'm implementing an **Action Chunking Transformer** using **imitation learning** to place wellplates, with **Informed RRT\*** motion planning and **visual servoing** for grasping.
+I interned at Serve Robotics in Summer 2026, where I trained a **diffusion model** to predict pedestrian behavior and developed a framework for training an **RL** navigation policy in simulation (**PPO**, Unreal Engine) for moving around dense pedestrians. I also worked on the autonomy stack of a <a href="{{ '/projects/2_project/' | relative_url }}">mobile manipulator for automating lab experiments</a> as a part of my capstone project at CMU, where I implemented an **Action Chunking Transformer** using **imitation learning** to place wellplates, with **Informed RRT\*** motion planning and **visual servoing** for grasping. In Fall 2026, I worked on <a href="{{ '/projects/14_project/' | relative_url }}">improving a humanoid VLA from a single failed attempt</a> using an **agentic** loop and **hierarchical RL**, and on <a href="{{ '/projects/15_project/' | relative_url }}">completing occluded objects</a> in **3D Gaussian splat** form for grasping.
 
 I am looking for **full-time new grad roles starting May 2027**. Please feel free to reach out if you have any relevant openings!
 
@@ -57,7 +57,15 @@ Outside work, I'm a foodie who enjoys exploring different cuisines and always up
 <h2 class="home-h">Selected work</h2>
 <div class="work">
   <img src="{{ '/assets/img/apex_robot_opentrons.jpg' | relative_url }}" alt="APEX">
-  {% assign pj = site.projects | where_exp: "x", "x.path contains '/2_project.md'" | first %}<div><b><a href="{{ '/projects/2_project/' | relative_url }}">{{ pj.title }}</a></b>{% if pj.date_range %}<div class="card-when"><i class="fa-regular fa-calendar"></i> {{ pj.date_range }}</div>{% endif %}<p>A mobile manipulator that runs wet-lab protocols on its own. I built the perception models, motion planner, and gripper.</p>{% include chips.liquid methods=pj.methods tools=pj.tools %}</div>
+  {% assign pj = site.projects | where_exp: "x", "x.path contains '/2_project.md'" | first %}<div><b><a href="{{ '/projects/2_project/' | relative_url }}">{{ pj.title }}</a></b>{% if pj.date_range %}<div class="card-when"><i class="fa-regular fa-calendar"></i> {{ pj.date_range }}</div>{% endif %}<p>A mobile manipulator that runs a full lab experiment from a plain-English request. I built the perception models, motion planner, gripper and ACT placing.</p>{% include chips.liquid methods=pj.methods tools=pj.tools %}</div>
+</div>
+<div class="work">
+  <img src="{{ '/assets/img/irl_cover.jpg' | relative_url }}" alt="Humanoid VLA">
+  {% assign pj = site.projects | where_exp: "x", "x.path contains '/14_project.md'" | first %}<div><b><a href="{{ '/projects/14_project/' | relative_url }}">{{ pj.title }}</a></b>{% if pj.date_range %}<div class="card-when"><i class="fa-regular fa-calendar"></i> {{ pj.date_range }}</div>{% endif %}<p>An AI agent, an RL teacher and imitation learning turn a humanoid VLA that fails a pickup into one that succeeds: 0% → 83%.</p>{% include chips.liquid methods=pj.methods tools=pj.tools %}</div>
+</div>
+<div class="work">
+  <img src="{{ '/assets/img/splat_cover.jpg' | relative_url }}" alt="Splat completion">
+  {% assign pj = site.projects | where_exp: "x", "x.path contains '/15_project.md'" | first %}<div><b><a href="{{ '/projects/15_project/' | relative_url }}">{{ pj.title }}</a></b>{% if pj.date_range %}<div class="card-when"><i class="fa-regular fa-calendar"></i> {{ pj.date_range }}</div>{% endif %}<p>Completes partly seen objects in 3D Gaussian splat form, giving far more valid grasps on the hidden side.</p>{% include chips.liquid methods=pj.methods tools=pj.tools %}</div>
 </div>
 <div class="work">
   <img src="{{ '/assets/img/PRG_presentation.jpg' | relative_url }}" alt="PRG poster">

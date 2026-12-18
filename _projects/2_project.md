@@ -1,15 +1,15 @@
 ---
 layout: project
 title: Mobile Manipulator for Laboratory Automation
-date_range: Jan 2026 – Present
-description: An end-to-end automation system with a robotic arm integrated with lab machines to perform experiments autonomously.
+date_range: Aug 2025 – Nov 2026
+description: A mobile manipulator that takes a plain-English request and runs a full lab experiment end to end, integrated with the lab machines.
 img: assets/img/apex_robot_opentrons.jpg
 importance: 1
-methods: ["Imitation learning", "Action Chunking Transformer", "Motion planning", "Visual servoing", "Perception"]
-tools: ["C++", "MoveIt", "ROS 2", "Isaac Sim"]
+methods: ["Imitation learning (Action Chunking Transformer)", "Object detection (YOLO26, SAM3 auto-labelling)", "Motion planning (Informed RRT*)", "Visual servoing", "LLM task planning (Qwen 3.5)"]
+tools: ["ROS 2", "MoveIt", "Nav2", "PyTorch", "Isaac Sim", "xArm6", "Jetson Thor"]
 category: recent
 related_publications: false
-context: "MS in Robotic Systems Development capstone project, Carnegie Mellon University (2026)"
+context: "MS in Robotic Systems Development capstone project, Carnegie Mellon University (Aug 2025 – Nov 2026)"
 team:
   - name: Karthik Srinivasan
   - name: Arnav Kharbanda
@@ -22,11 +22,11 @@ advisors:
     role: Associate Professor, Computational Biology Dept., CMU
 ---
 
-**APEX** (Automated Precision EXperimentation) is an integrated platform that couples a mobile manipulator with networked lab machines for autonomous experiment execution.
+**APEX** (Automated Precision EXperimentation) is a mobile manipulator (UFACTORY xArm6 on a custom swerve base) that takes a plain-English experiment request and runs it end to end: it drives between lab stations, picks and places a wellplate, commands an Opentrons OT-2 liquid handler and a custom shaker, and checks the pipette tip for clogs.
 
-**My role:** perception, planning and manipulation - an Action Chunking Transformer (ACT) trained with imitation learning to place wellplates into the liquid handler slot, grasp planning (Informed RRT* for the global approach, Cartesian planning for the final constrained descent), MoveIt + Isaac Sim hardware-in-the-loop simulation, live ZED point-cloud ingestion into the MoveIt collision environment as voxel occupancy maps, AprilTag-based target localization (camera-frame detection through extrinsic calibration to base-frame goal poses), and physical integration of the planning stack with the xArm6.
+**My role:** perception, planning and manipulation. I own the planning subsystem (a custom Informed RRT\* planner on a live point-cloud map that keeps the wellplate level), trained the wellplate detectors, built the visual-servoing grasp and the custom gripper, and worked on the Action Chunking Transformer (ACT) that places the wellplate.
 
-**Stack:** Python, ROS 2, MoveIt, OMPL, Isaac Sim, PyTorch (YOLO), ZED X stereo cameras, xArm6, behavior trees
+**Stack:** Python, ROS 2, MoveIt, Nav2 (MPPI), PyTorch (YOLO26, ACT), FoundationStereo, ZED X cameras, xArm6, Jetson Thor, behavior tree, Qwen 3.5
 
 ---
 
@@ -34,11 +34,7 @@ advisors:
 
 Scientists lose an estimated 3 months per year to non-core, non-creative tasks. 70% of diagnostic mistakes occur in the pre-analytical phase, costing US labs 180,000 dollars annually. The direct lab automation market is projected to grow from 7.15B to 12.25B by 2033, with $1.6T in indirect potential in material and physical sciences.
 
----
-
-## The Solution
-
-APEX integrates perception, planning, manipulation, and lightweight lab-device APIs to automate routine wet-lab tasks. The system handles three core capabilities: workflow execution (running pre-programmed protocols without human intervention), material transport (autonomously moving samples between stations including liquid handlers and shakers), and active monitoring (detecting anomalies such as clogged pipettes and spilled liquids in real-time).
+A researcher types, for example, *"Mix 0.1 mL red with 0.05 mL clear and shake for 0.5 minutes"*, and the robot does the rest: no one carries the wellplate between instruments.
 
 ---
 
@@ -51,8 +47,6 @@ APEX integrates perception, planning, manipulation, and lightweight lab-device A
 </div>
 <div class="caption">How APEX works: each subsystem, what it does, and the algorithm or model behind it.</div>
 
-
-
 ---
 
 ## Demo
@@ -63,20 +57,25 @@ APEX integrates perception, planning, manipulation, and lightweight lab-device A
 
 ---
 
-## Key Achievements
+## The Pipeline
 
-- Pick success rate improved from ~65% to ~99% after adding visual servo + force-feedback grasping with retry logic.
-- Perception models achieved 99.5% mAP50 (top camera, YOLO trained on 2,000 images) and 99.4% mAP50 (gripper camera, 21k images) with zero false positives.
-- Planning subsystem achieved 100% success rate (target: 95%) across all tested source-destination pairs, using sampling-based planning with path shortening and a midpoint-waypoint fallback.
-- Demonstrated a repeatable end-to-end workflow (grasp, transport to liquid handler, dispense, shake, return) 13+ times in sequence at the Spring Validation Demonstration Encore.
-- Awarded a $1,000 grant from the Swartz Center; top 20 applicants for the Gebhardt Sandbox Fund; advanced to round 2 of the McGinnis Venture Competition; showcased at National Robotics Week.
+One run of the final system, step by step.
 
----
+### 1. Language and orchestration
+Qwen 3.5 turns the plain-English request into an 11-step routine, one tool call per step. A behavior tree on a Jetson Thor runs the routine and calls one subsystem per step. A React web app shows the plan, live camera feeds and the status of every step.
 
-## Subsystems
+<div class="row mt-2">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid path="assets/img/capstone_UI.png" title="User interface" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">Web UI during a run: step tracker, executor status, and camera feeds with live detection overlays.</div>
 
-### Perception
-Two ZED stereo cameras feed YOLO-based detectors. The overhead camera scans the environment and provides 3D positions of lab equipment to the planning module; the wrist camera guides close-range visual servo grasping.
+### 2. Navigation
+Nav2 with the MPPI controller drives the swerve base between stations and docks it next to each table.
+
+### 3. Perception
+YOLO26 oriented-box detectors find the transparent wellplate and the stations: one on the overhead camera, one on the wrist camera. The training images were labelled automatically with SAM3 (about 6,000 overhead and 12,000 wrist images) across lighting and shadow conditions. FoundationStereo gives depth, filters clean the point cloud, and AprilTags calibrate the overhead camera to the arm.
 
 <div class="row mt-2">
     <div class="col-sm mt-3 mt-md-0">
@@ -86,10 +85,10 @@ Two ZED stereo cameras feed YOLO-based detectors. The overhead camera scans the 
         {% include figure.liquid path="assets/img/perception_gripper_camera.png" title="Gripper camera detection" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
-<div class="caption">Left: Top camera detecting a wellplate (99.5% mAP50), and the point cloud of the environment in RViz used for collision-aware planning. Right: Gripper camera centering on target (99.4% mAP50). </div>
+<div class="caption">Left: overhead camera detecting the wellplate, with the point cloud used for collision-aware planning. Right: wrist camera centering on the target.</div>
 
-### Planning
-Informed RRT* (via OMPL and MoveIt) plans dynamically: before every plan the point cloud from the live ZED feed is refreshed, since the robot is at a new location, and the voxelized cloud is used to publish collision-free trajectories over ROS2. Gripper orientation is constrained throughout every trajectory to prevent liquid spillage, which shrinks the valid configuration space dramatically; reliability came from bounding the planning workspace, path shortening, and a Cartesian planner for the final constrained descent to the grasp. The system achieved a **100% planning success rate** (target: 95%) across all tested source-destination pairs.
+### 4. Planning
+I replaced MoveIt's built-in planners with my own Informed RRT\* planner so that failures could be debugged and the sampler controlled. Before every plan it rebuilds an OctoMap from the live, filtered point cloud, since the robot is at a new place. It keeps the gripper pointing down so the wellplate stays level and no liquid spills.
 
 <div class="row mt-2">
     <div class="col-sm-8 mt-3 mt-md-0">
@@ -99,20 +98,33 @@ Informed RRT* (via OMPL and MoveIt) plans dynamically: before every plan the poi
         {% include figure.liquid path="assets/img/apex_voxel_scene.jpg" title="Live voxel map with the robot model" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
-<div class="caption">Voxelized environment loaded in RViz for obstacle-aware path generation (left), and the live voxel map built from the ZED point cloud around the robot model (right).</div>
+<div class="caption">Voxelized environment in RViz for obstacle-aware planning (left), and the live voxel map built from the point cloud around the robot model (right).</div>
 
-### Manipulation
-A custom two-finger lead-screw gripper with fingertip FSRs uses Image-Based Visual Servoing (IBVS) via a PnP algorithm to center on the wellplate. Force sensor readings provide grasp verification and centering error correction, with automatic retries on failure. Achieved **100% success rate with retries** (target: 75%) across 15 grasps.
+### 5. Grasping
+Visual servoing brings the gripper over the wellplate. The force/torque sensor at the wrist detects touch, the fingertip force sensors center the plate, and a weight check confirms the grasp and triggers a retry if it failed. The gripper is our own stepper-driven lead-screw design with a cheap printed breakaway part.
 
 <div class="row mt-2">
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid path="assets/img/apex_gripper.png" title="Custom gripper" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid path="assets/img/apex_flow_grasping.jpg" title="Grasping" class="img-fluid rounded z-depth-1" %}
     </div>
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid path="assets/img/Mobile_base_in_IsaacSim.png" title="Mobile_base_in_IsaacSim" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid path="assets/img/apex_gripper.png" title="Custom gripper" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
-<div class="caption">Left: Custom gripper with fingertip force sensing in operation, Right: Mobile base in Isaac Sim</div>
+<div class="caption">Left: grasping inputs, method and output. Right: the custom gripper with fingertip force sensing.</div>
+
+### 6. Placing with imitation learning
+An Action Chunking Transformer (ACT) seats the wellplate in the tight slot at each station, from the wrist RGB-D image, the force/torque reading and the arm pose. It was trained on 100 teleoperated (SpaceMouse) demonstrations per station, one policy per station. It placed the wellplate 6/6 times at the final demo.
+
+<div class="row mt-2">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid path="assets/img/apex_flow_placing.jpg" title="Placing with ACT" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">Placing: the ACT policy takes the wrist camera, force/torque and arm pose, and seats the plate in the OT-2 or the shaker.</div>
+
+### 7. Lab machines
+A REST service wraps PyLabRobot to drive the OT-2 liquid handler. The shaker is our own, driven by a custom ESP32 control board.
 
 <div class="row mt-3">
     <div class="col-sm mt-3 mt-md-0">
@@ -124,33 +136,27 @@ A custom two-finger lead-screw gripper with fingertip FSRs uses Image-Based Visu
 </div>
 <div class="caption">Left: the arm working inside the Opentrons liquid handler. Right: the mobile manipulator as built, next to its CAD model.</div>
 
-
-### Orchestration & Compute
-A behavior tree acts as the central nervous system: it stores the experiment's execution sequence, coordinates asynchronous task execution, and routes commands between perception, planning, manipulation, and the lab machines. Compute is split across a Jetson Xavier (orchestrator) and a Jetson Thor (perception and planning), with an Opentrons OT-2 liquid handler and a custom PCB-driven shaker module as networked lab machines.
-
-### User Interface
-A React UI streams live camera feeds and system status, supports natural language experiment input via GPT-5, and provides step-by-step experiment monitoring.
-
-<div class="row mt-2">
-    <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid path="assets/img/capstone_UI.png" title="User interface" class="img-fluid rounded z-depth-1" %}
-    </div>
-</div>
-<div class="caption">Web UI showing live experiment execution: step tracker, executor status, and multi-camera feeds with real-time YOLO detection overlays.</div>
+### 8. Anomaly detection
+After aspiration, a camera looks at the pipette tip and a classifier checks that liquid was drawn. An empty tip means a clog or an empty source, and the run is flagged.
 
 ---
 
 ## Results
 
-All spring semester performance targets were met or exceeded:
+Final demonstration (Nov 2026): every target was met or beaten.
 
-| Subsystem | Target | Achieved |
+| Task | Target | Result |
 |---|---|---|
-| Recognize Lab Equipment | 90% accuracy | 100% (5/5) |
-| Localize Lab Equipment | ≤ 3 cm error | < 1 cm error |
-| Grasp Lab Equipment | 75% success | 100% (6/6) |
-| Plan to Reach Equipment | 95% success | 100% (16/16) |
-| Command Lab Machines | 100% accuracy | 100% (2/2) |
+| Full run with no manual steps | 1/2 | 2/2 |
+| Navigation to each station | 6/6 | 6/6 |
+| Pick | 5/6 | 6/6 |
+| Place (ACT) | 4/6 | 6/6 |
+| Anomaly detection | 2/2 | 2/2 |
+| Wellplate detection | 3/4 | 4/4 |
+
+Over two days of testing, the robot completed **30/30 full runs**, with a median of 7:18 per run. Subsystem tests: wellplate detection **99.5% mAP@50**, planning **200/200**, grasping **15/15**, anomaly checks 92/95, language planner 73/73.
+
+Among the top 20 teams to receive the $1,000 Gebhardt Sandbox Fund (Swartz Center for Entrepreneurship), and reached round 2 of the McGinnis Venture Competition.
 
 ---
 
@@ -199,4 +205,4 @@ Real systems fail in ways simulation never shows. A few problems we hit and how 
 
 ## Documents
 
-- [Spring Validation Demonstration summary (PDF)]({{ '/assets/pdf/APEX_SVD_Summary.pdf' | relative_url }})
+- [Final poster]({{ '/assets/img/apex_poster.jpg' | relative_url }})
