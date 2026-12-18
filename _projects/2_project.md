@@ -6,7 +6,7 @@ description: A mobile manipulator that takes a plain-English request and runs a 
 img: assets/img/apex_robot_opentrons.jpg
 importance: 1
 methods: ["Imitation learning (Action Chunking Transformer)", "Object detection (YOLO26, SAM3 auto-labelling)", "Motion planning (Informed RRT*)", "Visual servoing", "LLM task planning (Qwen 3.5)"]
-tools: ["ROS 2", "MoveIt", "Nav2", "PyTorch", "Isaac Sim", "xArm6", "Jetson Thor"]
+tools: ["ROS 2", "MoveIt", "Nav2", "PyTorch", "xArm6", "Jetson Thor"]
 category: recent
 related_publications: false
 context: "MS in Robotic Systems Development capstone project, Carnegie Mellon University (Aug 2025 – Nov 2026)"
@@ -42,10 +42,10 @@ A researcher types, for example, *"Mix 0.1 mL red with 0.05 mL clear and shake f
 
 <div class="row mt-3">
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid path="assets/img/apex_architecture_flow.png" title="System architecture" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid path="assets/img/apex_architecture_final.png" title="System architecture" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
-<div class="caption">How APEX works: each subsystem, what it does, and the algorithm or model behind it.</div>
+<div class="caption">The final system: each subsystem, what it does, and the algorithm or model behind it.</div>
 
 ---
 
@@ -66,39 +66,42 @@ Qwen 3.5 turns the plain-English request into an 11-step routine, one tool call 
 
 <div class="row mt-2">
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid path="assets/img/capstone_UI.png" title="User interface" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid path="assets/img/apex_flow_language.jpg" title="Language" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
-<div class="caption">Web UI during a run: step tracker, executor status, and camera feeds with live detection overlays.</div>
+<div class="caption">Qwen 3.5 turns a plain-English request into the 11-step routine.</div>
 
 ### 2. Navigation
-Nav2 with the MPPI controller drives the swerve base between stations and docks it next to each table.
-
-### 3. Perception
-YOLO26 oriented-box detectors find the transparent wellplate and the stations: one on the overhead camera, one on the wrist camera. The training images were labelled automatically with SAM3 (about 6,000 overhead and 12,000 wrist images) across lighting and shadow conditions. FoundationStereo gives depth, filters clean the point cloud, and AprilTags calibrate the overhead camera to the arm.
+Nav2 with the MPPI controller drives the swerve base between the OT-2, the shaker and home, using a Velodyne LiDAR and a saved map for localization (AMCL).
 
 <div class="row mt-2">
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid path="assets/img/perception_top_camera.png" title="Top camera detection" class="img-fluid rounded z-depth-1" %}
-    </div>
-    <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid path="assets/img/perception_gripper_camera.png" title="Gripper camera detection" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid path="assets/img/apex_flow_navigation.jpg" title="Navigation" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
-<div class="caption">Left: overhead camera detecting the wellplate, with the point cloud used for collision-aware planning. Right: wrist camera centering on the target.</div>
+
+### 3. Perception
+YOLO26 oriented-box detectors find the transparent wellplate and the stations: one on the base camera (ZED X), one on the gripper camera (ZED X Nano). The training images were labelled automatically with SAM3 (3,200 base-camera and 16,800 gripper-camera images) across lighting and shadow conditions. FoundationStereo gives depth, filters clean the point cloud, and AprilTags calibrate the overhead camera to the arm.
+
+<div class="row mt-2">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid path="assets/img/apex_flow_perception.jpg" title="Perception" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">Perception: stereo images from the base and gripper cameras in, wellplate and station poses out.</div>
 
 ### 4. Planning
-I replaced MoveIt's built-in planners with my own Informed RRT\* planner so that failures could be debugged and the sampler controlled. Before every plan it rebuilds an OctoMap from the live, filtered point cloud, since the robot is at a new place. It keeps the gripper pointing down so the wellplate stays level and no liquid spills.
+I replaced MoveIt's built-in planners with my own Informed RRT\* planner so that failures could be debugged and the sampler controlled. Before every plan it rebuilds an OctoMap from the live, filtered point cloud, since the robot is at a new place, and it stops 25 cm above the target for the final approach. It keeps the gripper pointing down so the wellplate stays level and no liquid spills.
 
 <div class="row mt-2">
     <div class="col-sm-8 mt-3 mt-md-0">
-        {% include figure.liquid path="assets/img/motion_planning.png" title="Voxelized environment in RViz" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid path="assets/img/apex_flow_planning.jpg" title="Planning" class="img-fluid rounded z-depth-1" %}
     </div>
     <div class="col-sm-4 mt-3 mt-md-0">
         {% include figure.liquid path="assets/img/apex_voxel_scene.jpg" title="Live voxel map with the robot model" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
-<div class="caption">Voxelized environment in RViz for obstacle-aware planning (left), and the live voxel map built from the point cloud around the robot model (right).</div>
+<div class="caption">Planning: point cloud as an OctoMap, target pose and joint states in, a collision-free path that keeps the plate level out (left). The live voxel map built from the point cloud around the robot model (right).</div>
 
 ### 5. Grasping
 Visual servoing brings the gripper over the wellplate. The force/torque sensor at the wrist detects touch, the fingertip force sensors center the plate, and a weight check confirms the grasp and triggers a retry if it failed. The gripper is our own stepper-driven lead-screw design with a cheap printed breakaway part.
@@ -126,6 +129,12 @@ An Action Chunking Transformer (ACT) seats the wellplate in the tight slot at ea
 ### 7. Lab machines
 A REST service wraps PyLabRobot to drive the OT-2 liquid handler. The shaker is our own, driven by a custom ESP32 control board.
 
+<div class="row mt-2">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid path="assets/img/apex_flow_lab_machines.jpg" title="Lab machines" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+
 <div class="row mt-3">
     <div class="col-sm mt-3 mt-md-0">
         {% include figure.liquid path="assets/img/apex_arm_pipette_rack.jpg" title="Arm reaching into the liquid handler" class="img-fluid rounded z-depth-1" %}
@@ -137,7 +146,13 @@ A REST service wraps PyLabRobot to drive the OT-2 liquid handler. The shaker is 
 <div class="caption">Left: the arm working inside the Opentrons liquid handler. Right: the mobile manipulator as built, next to its CAD model.</div>
 
 ### 8. Anomaly detection
-After aspiration, a camera looks at the pipette tip and a classifier checks that liquid was drawn. An empty tip means a clog or an empty source, and the run is flagged.
+After aspiration, the OT-2 holds the pipette tip in front of a camera, and a vision-language model gives the probability that the tip is empty, averaged over 5 looks. An empty tip means a clog or an empty source, and the run is flagged before it dispenses.
+
+<div class="row mt-2">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid path="assets/img/apex_flow_anomaly.jpg" title="Anomaly detection" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
 
 ---
 
@@ -205,4 +220,9 @@ Real systems fail in ways simulation never shows. A few problems we hit and how 
 
 ## Documents
 
-- [Final poster]({{ '/assets/img/apex_poster.jpg' | relative_url }})
+<div class="row mt-3">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid path="assets/img/apex_poster.jpg" title="Final poster" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">Final poster (Dec 2026).</div>

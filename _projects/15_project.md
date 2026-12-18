@@ -52,10 +52,14 @@ Shape (Chamfer) and attribute losses on the missing Gaussians, plus an image los
 
 ## Results
 
-On 2,330 held-out test pairs:
+On 2,330 held-out test pairs, we compare the partial object the robot actually sees (no completion) with our completed object, both against the full ground-truth object.
 
-- Chamfer distance **387.9 → 91.6**
-- Valid GraspNet grasps **0.4% → 4.0%**
+| Metric | Partial input (no completion) | Our completion | Full object (upper bound) |
+|---|---|---|---|
+| Chamfer distance to the full object (×10³, lower is better) | 387.9 | **91.6** (about 4× lower) | 0 |
+| Valid grasps found by GraspNet (higher is better) | 0.4% | **4.0%** (about 10× more) | 7.0% |
+
+Completion brings the shape about 4× closer to the true object and lets GraspNet find about 10× more valid grasps, reaching 57% of what it finds on the full object.
 
 <div class="row mt-3">
     <div class="col-sm mt-3 mt-md-0">
@@ -69,3 +73,14 @@ On 2,330 held-out test pairs:
 ## Key Insight
 
 Completing in splat space keeps what the robot actually saw and only fills in what it could not, and the completed objects give far more valid grasps than the partial ones.
+
+---
+
+## Documents
+
+<div class="row mt-3">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid path="assets/img/splat_poster.jpg" title="Final poster" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">Final poster.</div>

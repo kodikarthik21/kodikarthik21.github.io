@@ -85,12 +85,14 @@ The teacher's 1,398 successful rollouts fine-tune GR00T N1.7 by imitation learni
 </div>
 <div class="caption">Original scene: pretrained GR00T vs RL teacher vs fine-tuned GR00T.</div>
 
-| Condition | Pretrained GR00T | Fine-tuned GR00T |
+Success rate of pretrained vs fine-tuned GR00T. In the displaced tests, the statue's initial position is moved by 2, 5 or 8 cm from where it was in the original scene, in a random direction.
+
+| Statue's initial position | Pretrained GR00T | Fine-tuned GR00T |
 |---|---|---|
-| Original placement | 0/5 | 5/5 |
-| Statue moved 2 cm | 0/4 | 4/4 |
-| Statue moved 5 cm | 0/4 | 3/4 |
-| Statue moved 8 cm | 0/4 | 2/4 |
+| Original position | 0/5 | 5/5 |
+| Moved 2 cm (random direction) | 0/4 | 4/4 |
+| Moved 5 cm (random direction) | 0/4 | 3/4 |
+| Moved 8 cm (random direction) | 0/4 | 2/4 |
 
 <div class="video-container">
   <video src="{{ '/assets/video/irl_5cm_forward.mp4' | relative_url }}" controls muted playsinline preload="metadata" style="width:100%;display:block;"></video>

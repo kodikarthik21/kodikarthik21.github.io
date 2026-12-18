@@ -57,7 +57,7 @@ Outside work, I'm a foodie who enjoys exploring different cuisines and always up
 <h2 class="home-h">Selected work</h2>
 <div class="work">
   <img src="{{ '/assets/img/apex_robot_opentrons.jpg' | relative_url }}" alt="APEX">
-  {% assign pj = site.projects | where_exp: "x", "x.path contains '/2_project.md'" | first %}<div><b><a href="{{ '/projects/2_project/' | relative_url }}">{{ pj.title }}</a></b>{% if pj.date_range %}<div class="card-when"><i class="fa-regular fa-calendar"></i> {{ pj.date_range }}</div>{% endif %}<p>A mobile manipulator that runs a full lab experiment from a plain-English request. I built the perception models, motion planner, gripper and ACT placing.</p>{% include chips.liquid methods=pj.methods tools=pj.tools %}</div>
+  {% assign pj = site.projects | where_exp: "x", "x.path contains '/2_project.md'" | first %}<div><b><a href="{{ '/projects/2_project/' | relative_url }}">{{ pj.title }}</a></b>{% if pj.date_range %}<div class="card-when"><i class="fa-regular fa-calendar"></i> {{ pj.date_range }}</div>{% endif %}<p>A mobile manipulator that runs a full lab experiment from a plain-English request. I built the perception models, motion planner and gripper, and worked on ACT placing.</p>{% include chips.liquid methods=pj.methods tools=pj.tools %}</div>
 </div>
 <div class="work">
   <img src="{{ '/assets/img/irl_cover.jpg' | relative_url }}" alt="Humanoid VLA">
